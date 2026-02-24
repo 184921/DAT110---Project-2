@@ -1,7 +1,6 @@
 package no.hvl.dat110.iotsystem;
 
 import no.hvl.dat110.client.Client;
-import no.hvl.dat110.common.TODO;
 
 public class TemperatureDevice {
 
@@ -22,9 +21,23 @@ public class TemperatureDevice {
 
 		// TODO - end
 
-		System.out.println("Temperature device stopping ... ");
+		Client client = new Client("temperaturesensor", Common.BROKERHOST, Common.BROKERPORT);
 
-		throw new UnsupportedOperationException(TODO.method());
+		if (client.connect()) {
+			for (int i = 0; i < COUNT; i++) {
+				int t = sn.read();
+				System.out.println("READING: " + t);
+				client.publish(Common.TEMPTOPIC, Integer.toString(t));
+				try {
+					Thread.sleep(1000);
+				} catch (InterruptedException e) {
+					e.printStackTrace();
+				}
+			}
+			client.disconnect();
+		}
+
+		System.out.println("Temperature device stopping ... ");
 
 	}
 }
